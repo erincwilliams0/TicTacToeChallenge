@@ -1,19 +1,29 @@
-# Game Grid Model
+# Game Grid and Player Model
 class GridModel:
     game_grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
 
     def display_grid(self):
         print('\n'.join([str(row) for row in self.game_grid]))
 
+
+class PlayerModel:
+    def __init__(self, name, player_mark):
+        self.name = name
+        self.player_mark = player_mark
+
+
 # Game Messages
-appGreetingMsg = "Welcome to my Tic Tac Toe challenge"
+app_greeting_msg = "Welcome to my Tic Tac Toe challenge"
 
-startPlayer1TurnMsg = "Player 1 please select a location to place an X\n"
+player_register_msg = "Player {} Please enter your name:\n"
 
-startPlayer2TurnMsg = "Player 2 please select a location to place an O\n"
+valid_name_msg = "Please enter a valid name:\n"
 
-gameOverMsg = "Game Over"
+start_player_turn_msg = "{} please select a location to place an {}:\n"
 
+game_over_msg = "Game Over"
+
+start_over_msg = "Type y if you would like to start the game over:\n"
 
 # Game Methods
 def validate_grid_mark(grid, gridSpot):
@@ -157,49 +167,71 @@ def check_win_conditions(grid, playerMark):
     return False
 
 
-def record_player_turns(grid):
+def record_player_turns(grid, player1, player2):
     
     is_valid_placement = False
 
 
     while is_valid_placement == False:
         grid.display_grid()
-        player1Input = input(startPlayer1TurnMsg)
+        player1Input = input(start_player_turn_msg.format(player1.name, player1.player_mark))
 
         if validate_grid_mark(grid, player1Input) == True:
-            mark_grid(grid, player1Input, "X")
+            mark_grid(grid, player1Input, player1.player_mark)
             is_valid_placement = True
 
-    if check_win_conditions(grid, "X") == True:
+    if check_win_conditions(grid, player1.player_mark) == True:
         return True
     
     is_valid_placement = False
 
     while is_valid_placement == False:
         grid.display_grid()
-        player2Input = input(startPlayer2TurnMsg)
+        player2Input = input(start_player_turn_msg.format(player2.name, player2.player_mark))
 
         if validate_grid_mark(grid, player2Input) == True:
-            mark_grid(grid, player2Input, "O")
+            mark_grid(grid, player2Input, player2.player_mark)
             is_valid_placement = True
 
-    if check_win_conditions(grid, "O") == True:
+    if check_win_conditions(grid, player2.player_mark) == True:
         return True
 
     return False
 
 
+def register_player(player_number, player_mark):
+    player_name = input(player_register_msg.format(player_number))
+
+    while player_name.strip() == "":
+        player_name = input(valid_name_msg)
+    
+    return PlayerModel(player_name, player_mark)
 
 
+def start_game_over():
+    start_over = input(start_over_msg)
 
+    if start_over == "y" or start_over == "Y":
+        return True
+    else:
+        return False
 
 # Main 
-print(appGreetingMsg)
+print(app_greeting_msg)
 grid = GridModel()
 game_over = False
+start_new_game = True
 
-while game_over == False:
-    game_over = record_player_turns(grid)
+player1 = register_player(1, "X")
+player2 = register_player(2, "O")
 
-print(gameOverMsg)
-grid.display_grid()
+while start_new_game == True:
+    while game_over == False:
+        game_over = record_player_turns(grid, player1, player2)
+
+    print(game_over_msg)
+    grid.display_grid()
+
+    grid.game_grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    game_over = False
+    start_new_game = start_game_over()
